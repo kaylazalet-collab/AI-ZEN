@@ -32,14 +32,12 @@ jobs:
         with:
           gradle-version: "8.9"
 
+
       - name: Fix Java compatibility
         run: |
-          FILE=$(find project -path "*/app/build.gradle.kts" -print -quit)
-          if [ -z "$FILE" ]; then
-            echo "app/build.gradle.kts not found"
-            exit 1
-          fi
-          sed -i 's/VERSION_1_8/VERSION_17/g; s/"1.8"/"17"/g' "$FILE"
+          find project -type f \( -name "*.gradle" -o -name "*.gradle.kts" \) -print
+          find project -type f \( -name "*.gradle" -o -name "*.gradle.kts" \) -exec sed -i 's/VERSION_1_8/VERSION_17/g; s/"1.8"/"17"/g; s/'"'"'1.8'"'"'/'"'"'17'"'"'/g' {} \;
+          
           
       - name: Build APK
         run: |
