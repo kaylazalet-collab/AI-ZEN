@@ -33,10 +33,24 @@ jobs:
           gradle-version: "8.9"
 
 
-      - name: Fix Java compatibility
+      - name: Force Java 17
         run: |
-          find project -type f \( -name "*.gradle" -o -name "*.gradle.kts" \) -print
-          find project -type f \( -name "*.gradle" -o -name "*.gradle.kts" \) -exec sed -i 's/VERSION_1_8/VERSION_17/g; s/"1.8"/"17"/g; s/'"'"'1.8'"'"'/'"'"'17'"'"'/g' {} \;
+          APP_GRADLE=$(find project -path "*/app/build.gradle.kts" -print -quit)
+
+          if [ -z "$APP_GRADLE" ]; then
+            echo "App Gradle file not found"
+            exit 1
+          fi
+
+          cat >> "$APP_GRADLE" <<'EOF'
+
+          tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
+              sourceCompatibility = "17"
+              targetCompatibility = "17"
+          }
+          EOF
+
+          echo "Java target set to 17"
           
           
       - name: Build APK
